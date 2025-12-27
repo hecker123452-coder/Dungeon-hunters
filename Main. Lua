@@ -1,0 +1,90 @@
+-- Load Rayfield
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Dungeon Hunters",
+   LoadingTitle = "God Mode Ultimate",
+   LoadingSubtitle = "Anti Poison + Skill",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "DungeonHunters",
+      FileName = "GodModeUltimate"
+   }
+})
+
+local MainTab = Window:CreateTab("Main", 4483362458)
+local UITab = Window:CreateTab("UI", 4483362458)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+local GodMode = false
+
+-- Hapus efek poison / DOT
+local function ClearEffects(char)
+   for _,v in pairs(char:GetChildren()) do
+      if v:IsA("BoolValue") or v:IsA("IntValue") or v:IsA("NumberValue") then
+         local name = string.lower(v.Name)
+         if name:find("poison") or name:find("dot") or name:find("burn") or name:find("bleed") then
+            v:Destroy()
+         end
+      end
+   end
+end
+
+-- God Mode loop
+RunService.Heartbeat:Connect(function()
+   if not GodMode then return end
+
+   local char = LocalPlayer.Character
+   local hum = char and char:FindFirstChildOfClass("Humanoid")
+   if not hum then return end
+
+   hum.Health = hum.MaxHealth
+   hum.Health = hum.Health + (hum.MaxHealth * 0.2)
+
+   pcall(function()
+      hum:SetStateEnabled(Enum.HumanoidStateType.Stunned, false)
+      hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+      hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+      hum:SetStateEnabled(Enum.HumanoidStateType.Physics, false)
+   end)
+
+   ClearEffects(char)
+end)
+
+-- Anti death
+LocalPlayer.CharacterAdded:Connect(function(char)
+   if not GodMode then return end
+   local hum = char:WaitForChild("Humanoid")
+   hum.Health = hum.MaxHealth
+end)
+
+-- No collision
+local function SetCollision(state)
+   local char = LocalPlayer.Character
+   if not char then return end
+   for _,v in pairs(char:GetDescendants()) do
+      if v:IsA("BasePart") then
+         v.CanCollide = state
+      end
+   end
+end
+
+-- UI
+MainTab:CreateToggle({
+   Name = "God Mode (Anti Poison + Skill)",
+   CurrentValue = false,
+   Callback = function(v)
+      GodMode = v
+      SetCollision(not v)
+   end
+})
+
+UITab:CreateButton({
+   Name = "Sembunyikan / Tampilkan UI",
+   Callback = function()
+      Rayfield:ToggleVisibility()
+   end
+})
